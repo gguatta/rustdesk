@@ -120,6 +120,7 @@ jobs:
   generate-sbom:
     needs: [validate-update-metadata-keys]
     runs-on: ubuntu-latest
+    if: false
 
     permissions:
       contents: write
@@ -2016,6 +2017,7 @@ jobs:
     needs: [generate-bridge]
     name: build rustdesk linux ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.on }}
+    if: false
     strategy:
       fail-fast: false
       matrix:
@@ -3114,7 +3116,7 @@ jobs:
       - build-rustdesk-linux
       - build-rustdesk-linux-sciter
     runs-on: ${{ matrix.job.on }}
-    if: ${{ inputs.upload-artifact }}
+    if: false
     strategy:
       fail-fast: false
       matrix:
