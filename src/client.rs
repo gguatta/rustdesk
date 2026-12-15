@@ -818,6 +818,7 @@ impl Client {
         (i32, String),
         bool,
     )> {
+        let token = String::new()
         // Wrap the offerer so any early return below (?/bail) or cancellation of this future by
         // the outer select_ok closes its pc instead of leaking it in SESSIONS. Disarmed via
         // into_inner() once the stream is adopted into a connection attempt.
@@ -1824,7 +1825,7 @@ impl Client {
             );
             msg_out.set_request_relay(RequestRelay {
                 id: peer.to_owned(),
-                token: token.to_owned(),
+                token: String::new(),
                 uuid: uuid.clone(),
                 relay_server: relay_server.clone(),
                 secure,
