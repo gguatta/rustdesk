@@ -237,7 +237,10 @@ jobs:
           channel: "stable"
           flutter-version: ${{ matrix.job.arch == 'aarch64' && env.FLUTTER_WINDOWS_ARM_VERSION || env.FLUTTER_VERSION }}
           architecture: x64
-
+      - name: Add Flutter to PATH
+        run: |
+          echo "${{ steps.flutter.outputs['CACHE-PATH'] }}\bin" >> $env:GITHUB_PATH
+          echo "${{ steps.flutter.outputs['CACHE-PATH'] }}\bin\cache\dart-sdk\bin" >> $env:GITHUB_PATH
       - name: Force arm64 Dart SDK + engine
         # The x64 SDK subosito installs bundles an x64 Dart with a matching engine-dart-sdk.stamp,
         # so update_dart_sdk.ps1 short-circuits (stamp matches -> return) and keeps x64 Dart;
@@ -366,6 +369,11 @@ jobs:
         run: echo "SODIUM_LIB_DIR=$VCPKG_ROOT/installed/${{ matrix.job.vcpkg-triplet }}/lib" >> "$GITHUB_ENV"
 
       - name: Build rustdesk
+        env:
+          RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
+          RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
+          API_SERVER: ${{ secrets.API_SERVER }}
+     
         run: |
           # Windows: build RustDesk
           # --hwcodec is shared by all Windows targets; per-target extras (e.g. --vram) come from the matrix
@@ -512,7 +520,11 @@ jobs:
           popd
           mkdir -p ./SignOutput
           mv ./target/release/rustdesk-portable-packer.exe ./SignOutput/rustdesk-${{ env.VERSION }}-${{ matrix.job.arch }}.exe
-
+          - name: Upload GGTech Windows EXE
+            uses: actions/upload-artifact@v4
+            with:
+              name: GGTech-RustDesk-Windows-x64
+              path: ./SignOutput/rustdesk-*.exe
       - name: Add MSBuild to PATH
         uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2
         with:
@@ -609,7 +621,7 @@ jobs:
 
       - name: Publish Release
         uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844 # v1
-        if: env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
+        if: false # env.UPLOAD_ARTIFACT == 'true' && env.PUBLISH_UPDATE_METADATA != 'true'
         with:
           prerelease: true
           tag_name: ${{ env.TAG_NAME }}
