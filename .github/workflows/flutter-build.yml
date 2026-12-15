@@ -240,11 +240,15 @@ jobs:
           
       - name: Add Flutter to PATH
         run: |
-          $flutterBin = "C:\hostedtoolcache\windows\flutter\stable-${{ env.FLUTTER_VERSION }}-x64\bin"
-          $dartBin = "C:\hostedtoolcache\windows\flutter\stable-${{ env.FLUTTER_VERSION }}-x64\bin\cache\dart-sdk\bin"
+          $flutterBat = Get-ChildItem -Path "C:\hostedtoolcache", "D:\hostedtoolcache", "C:\a", "D:\a" -Filter "flutter.bat" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $flutterBat) { throw "No se encontró flutter.bat en el runner" }
+          $flutterBin = $flutterBat.DirectoryName
+          $flutterRoot = Split-Path $flutterBin -Parent
+          $dartBin = "$flutterBin\cache\dart-sdk\bin"
           echo $flutterBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           echo $dartBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          Write-Host "Flutter PATH agregado: $flutterBin"
+          echo "FLUTTER_ROOT_REAL=$flutterRoot" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Flutter encontrado en: $flutterRoot"    
           
       - name: Force arm64 Dart SDK + engine
         # The x64 SDK subosito installs bundles an x64 Dart with a matching engine-dart-sdk.stamp,
