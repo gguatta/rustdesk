@@ -818,7 +818,7 @@ impl Client {
         (i32, String),
         bool,
     )> {
-        let token = String::new()
+        let token = String::new();
         // Wrap the offerer so any early return below (?/bail) or cancellation of this future by
         // the outer select_ok closes its pc instead of leaking it in SESSIONS. Disarmed via
         // into_inner() once the stream is adopted into a connection attempt.
