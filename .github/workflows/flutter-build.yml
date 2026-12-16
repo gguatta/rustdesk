@@ -400,6 +400,11 @@ jobs:
           print(f"Replacements in config.rs -> SERVERS:{n1}, KEY:{n2}, API:{n3}")
           assert n1 > 0 and n2 > 0 and n3 > 0, "No se encontraron las constantes en config.rs!"
           open(p, "w", encoding="utf-8").write(txt)
+          for extra in ["libs/hbb_common/src/config.rs", "src/common.rs", "flutter/windows/runner/Runner.rc"]:
+              if os.path.exists(extra):
+                  t = open(extra, encoding="utf-8").read()
+                  t = t.replace("\"RustDesk\"", "\"Soporte GGTech\"")
+                  open(extra, "w", encoding="utf-8").write(t)
           '
           # Windows: build RustDesk
           # --hwcodec is shared by all Windows targets; per-target extras (e.g. --vram) come from the matrix
