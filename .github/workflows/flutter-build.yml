@@ -385,6 +385,19 @@ jobs:
           API_SERVER: ${{ secrets.API_SERVER }}
      
         run: |
+          python3 -c '
+          import os, re
+          p = "libs/hbb_common/src/config.rs"
+          txt = open(p, encoding="utf-8").read()
+          srv = os.environ["RENDEZVOUS_SERVER"].strip()
+          key = os.environ["RS_PUB_KEY"].strip()
+          api = os.environ["API_SERVER"].strip()
+          txt = re.sub(r"pub const RENDEZVOUS_SERVERS:.*?=\s*&\[.*?\];", f"pub const RENDEZVOUS_SERVERS: &[&str] = &[\"{srv}\"];", txt)
+          txt = re.sub(r"pub const RS_PUB_KEY:.*?=\s*\".*?\";", f"pub const RS_PUB_KEY: &str = \"{key}\";", txt)
+          txt = re.sub(r"pub const API_SERVER:.*?=\s*\".*?\";", f"pub const API_SERVER: &str = \"{api}\";", txt)
+          txt = re.sub(r"pub const APP_NAME:.*?=\s*\".*?\";", "pub const APP_NAME: &str = \"Soporte GGTech\";", txt)
+          open(p, "w", encoding="utf-8").write(txt)
+          '
           # Windows: build RustDesk
           # --hwcodec is shared by all Windows targets; per-target extras (e.g. --vram) come from the matrix
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec ${{ matrix.job.build-args }}
@@ -550,7 +563,7 @@ jobs:
         # Builds the MSI for the matrix arch. res/msi (WiX v4 + native CustomActions) carries
         # both x64 and ARM64 platform configs; WcaUtil/DUtil ship arm64 libs. msbuild platform
         # is x64 / ARM64; the produced Package.msi is globbed since its bin/<platform>/ dir varies.
-        if: env.UPLOAD_ARTIFACT == 'true'
+        if: false
         run: |
           pushd ./res/msi
           python preprocess.py --arp -d ../../rustdesk
@@ -579,7 +592,7 @@ jobs:
         # Building the arm64 template on the native arm64 runner makes the ARM
         # package available: the build agents are x64 and cannot run
         # preprocess.py against an ARM exe.
-        if: env.UPLOAD_ARTIFACT == 'true'
+        if: false
         run: |
           git checkout -- res/msi
           cp -r ./rustdesk ./rustdesk-msi-template
@@ -603,7 +616,7 @@ jobs:
           rm -r -fo ./rustdesk-msi-template
 
       - name: Upload unsigned msi template
-        if: env.UPLOAD_ARTIFACT == 'true'
+        if: false
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: rustdesk-unsigned-msi-template-${{ matrix.job.arch }}
@@ -1538,20 +1551,20 @@ jobs:
               reltype: release,
               suffix: "",
             }
-          - {
-              arch: armv7,
-              target: armv7-linux-androideabi,
-              os: ubuntu-24.04,
-              reltype: release,
-              suffix: "",
-            }
-          - {
-              arch: x86_64,
-              target: x86_64-linux-android,
-              os: ubuntu-24.04,
-              reltype: release,
-              suffix: "",
-            }
+          #- {
+          #    arch: armv7,
+          #    target: armv7-linux-androideabi,
+          #    os: ubuntu-24.04,
+          #    reltype: release,
+          #    suffix: "",
+          #  }
+          #- {
+          #    arch: x86_64,
+          #    target: x86_64-linux-android,
+          #   os: ubuntu-24.04,
+          #    reltype: release,
+          #    suffix: "",
+          #  }
     steps:
       - name: Free Disk Space (Ubuntu)
         uses: jlumbroso/free-disk-space@54081f138730dfa15788a46383842cd2f914a1be # v1.3.1
@@ -1720,15 +1733,16 @@ jobs:
           API_SERVER: ${{ secrets.API_SERVER }}
         run: |
           python3 -c '
-          import os
+          import os, re
           p = "libs/hbb_common/src/config.rs"
           txt = open(p, encoding="utf-8").read()
           srv = os.environ["RENDEZVOUS_SERVER"].strip()
           key = os.environ["RS_PUB_KEY"].strip()
           api = os.environ["API_SERVER"].strip()
-          txt = txt.replace("pub const RENDEZVOUS_SERVERS: &[&str] = &[];", f"pub const RENDEZVOUS_SERVERS: &[&str] = &[\"{srv}\"];")
-          txt = txt.replace("pub const RS_PUB_KEY: &str = \"\";", f"pub const RS_PUB_KEY: &str = \"{key}\";")
-          txt = txt.replace("pub const API_SERVER: &str = \"\";", f"pub const API_SERVER: &str = \"{api}\";")
+          txt = re.sub(r"pub const RENDEZVOUS_SERVERS:.*?=\s*&\[.*?\];", f"pub const RENDEZVOUS_SERVERS: &[&str] = &[\"{srv}\"];", txt)
+          txt = re.sub(r"pub const RS_PUB_KEY:.*?=\s*\".*?\";", f"pub const RS_PUB_KEY: &str = \"{key}\";", txt)
+          txt = re.sub(r"pub const API_SERVER:.*?=\s*\".*?\";", f"pub const API_SERVER: &str = \"{api}\";", txt)
+          txt = re.sub(r"pub const APP_NAME:.*?=\s*\".*?\";", "pub const APP_NAME: &str = \"Soporte GGTech\";", txt)
           open(p, "w", encoding="utf-8").write(txt)
           '
           rustup target add ${{ matrix.job.target }}
@@ -1862,7 +1876,7 @@ jobs:
   build-rustdesk-android-universal:
     needs: [build-rustdesk-android]
     name: build rustdesk android universal apk
-    if: ${{ inputs.upload-artifact }}
+    if: false
     runs-on: ubuntu-24.04
     env:
       reltype: release
