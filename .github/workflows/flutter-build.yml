@@ -387,16 +387,24 @@ jobs:
         run: |
           python3 -c '
           import os, re
-          p = "libs/hbb_common/src/config.rs"
-          txt = open(p, encoding="utf-8").read()
           srv = os.environ["RENDEZVOUS_SERVER"].strip()
           key = os.environ["RS_PUB_KEY"].strip()
           api = os.environ["API_SERVER"].strip()
-          txt = re.sub(r"pub const RENDEZVOUS_SERVERS:.*?=\s*&\[.*?\];", f"pub const RENDEZVOUS_SERVERS: &[&str] = &[\"{srv}\"];", txt)
-          txt = re.sub(r"pub const RS_PUB_KEY:.*?=\s*\".*?\";", f"pub const RS_PUB_KEY: &str = \"{key}\";", txt)
-          txt = re.sub(r"pub const API_SERVER:.*?=\s*\".*?\";", f"pub const API_SERVER: &str = \"{api}\";", txt)
-          txt = re.sub(r"pub const APP_NAME:.*?=\s*\".*?\";", "pub const APP_NAME: &str = \"Soporte GGTech\";", txt)
+
+          p = "libs/hbb_common/src/config.rs"
+          txt = open(p, encoding="utf-8").read()
+          txt = re.sub(r"pub const RENDEZVOUS_SERVERS:\s*&\[&str\]\s*=\s*&\[.*?\];", f"pub const RENDEZVOUS_SERVERS: &[&str] = &[\"{srv}\"];", txt, flags=re.DOTALL)
+          txt = re.sub(r"pub const RS_PUB_KEY:\s*&str\s*=\s*\".*?\";", f"pub const RS_PUB_KEY: &str = \"{key}\";", txt)
+          txt = re.sub(r"pub const API_SERVER:\s*&str\s*=\s*\".*?\";", f"pub const API_SERVER: &str = \"{api}\";", txt)
+          txt = re.sub(r"pub const APP_NAME:\s*&str\s*=\s*\".*?\";", "pub const APP_NAME: &str = \"Soporte GGTech\";", txt)
           open(p, "w", encoding="utf-8").write(txt)
+
+          for extra in ["src/common.rs", "flutter/windows/runner/Runner.rc"]:
+              if os.path.exists(extra):
+                  t = open(extra, encoding="utf-8").read()
+                  t = t.replace("\"RustDesk\"", "\"Soporte GGTech\"")
+                  open(extra, "w", encoding="utf-8").write(t)
+          print("CONFIG INJECTED OK:", srv, api[:15])
           '
           # Windows: build RustDesk
           # --hwcodec is shared by all Windows targets; per-target extras (e.g. --vram) come from the matrix
@@ -1734,16 +1742,24 @@ jobs:
         run: |
           python3 -c '
           import os, re
-          p = "libs/hbb_common/src/config.rs"
-          txt = open(p, encoding="utf-8").read()
           srv = os.environ["RENDEZVOUS_SERVER"].strip()
           key = os.environ["RS_PUB_KEY"].strip()
           api = os.environ["API_SERVER"].strip()
-          txt = re.sub(r"pub const RENDEZVOUS_SERVERS:.*?=\s*&\[.*?\];", f"pub const RENDEZVOUS_SERVERS: &[&str] = &[\"{srv}\"];", txt)
-          txt = re.sub(r"pub const RS_PUB_KEY:.*?=\s*\".*?\";", f"pub const RS_PUB_KEY: &str = \"{key}\";", txt)
-          txt = re.sub(r"pub const API_SERVER:.*?=\s*\".*?\";", f"pub const API_SERVER: &str = \"{api}\";", txt)
-          txt = re.sub(r"pub const APP_NAME:.*?=\s*\".*?\";", "pub const APP_NAME: &str = \"Soporte GGTech\";", txt)
+
+          p = "libs/hbb_common/src/config.rs"
+          txt = open(p, encoding="utf-8").read()
+          txt = re.sub(r"pub const RENDEZVOUS_SERVERS:\s*&\[&str\]\s*=\s*&\[.*?\];", f"pub const RENDEZVOUS_SERVERS: &[&str] = &[\"{srv}\"];", txt, flags=re.DOTALL)
+          txt = re.sub(r"pub const RS_PUB_KEY:\s*&str\s*=\s*\".*?\";", f"pub const RS_PUB_KEY: &str = \"{key}\";", txt)
+          txt = re.sub(r"pub const API_SERVER:\s*&str\s*=\s*\".*?\";", f"pub const API_SERVER: &str = \"{api}\";", txt)
+          txt = re.sub(r"pub const APP_NAME:\s*&str\s*=\s*\".*?\";", "pub const APP_NAME: &str = \"Soporte GGTech\";", txt)
           open(p, "w", encoding="utf-8").write(txt)
+
+          for extra in ["src/common.rs", "flutter/windows/runner/Runner.rc"]:
+              if os.path.exists(extra):
+                  t = open(extra, encoding="utf-8").read()
+                  t = t.replace("\"RustDesk\"", "\"Soporte GGTech\"")
+                  open(extra, "w", encoding="utf-8").write(t)
+          print("CONFIG INJECTED OK:", srv, api[:15])
           '
           rustup target add ${{ matrix.job.target }}
           cargo install cargo-ndk --version ${{ env.CARGO_NDK_VERSION }} --locked
