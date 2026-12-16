@@ -1522,29 +1522,7 @@ jobs:
           tag_name: ${{ env.TAG_NAME }}
           files: rustdesk-${{ env.VERSION }}-unsigned.tar.gz
 
-  build-rustdesk-android:
-    - name: Build rustdesk lib
-      env:
-        ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
-        ANDROID_NDK_ROOT: ${{ steps.setup-ndk.outputs.ndk-path }}
-        RENDEZVOUS_SERVER: ${{ secrets.RENDEZVOUS_SERVER }}
-        RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
-        API_SERVER: ${{ secrets.API_SERVER }}
-      run: |
-        python3 -c '
-        import os
-        p = "libs/hbb_common/src/config.rs"
-        txt = open(p, encoding="utf-8").read()
-        srv = os.environ["RENDEZVOUS_SERVER"].strip()
-        key = os.environ["RS_PUB_KEY"].strip()
-        api = os.environ["API_SERVER"].strip()
-        txt = txt.replace("pub const RENDEZVOUS_SERVERS: &[&str] = &[];", f"pub const RENDEZVOUS_SERVERS: &[&str] = &[\"{srv}\"];")
-        txt = txt.replace("pub const RS_PUB_KEY: &str = \"\";", f"pub const RS_PUB_KEY: &str = \"{key}\";")
-        txt = txt.replace("pub const API_SERVER: &str = \"\";", f"pub const API_SERVER: &str = \"{api}\";")
-        open(p, "w", encoding="utf-8").write(txt)
-        '
-        rustup target add ${{ matrix.job.target }}
-        
+  build-rustdesk-android:            
     needs: [generate-bridge]
     name: build rustdesk android apk ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.os }}
@@ -1741,6 +1719,18 @@ jobs:
           RS_PUB_KEY: ${{ secrets.RS_PUB_KEY }}
           API_SERVER: ${{ secrets.API_SERVER }}
         run: |
+          python3 -c '
+          import os
+          p = "libs/hbb_common/src/config.rs"
+          txt = open(p, encoding="utf-8").read()
+          srv = os.environ["RENDEZVOUS_SERVER"].strip()
+          key = os.environ["RS_PUB_KEY"].strip()
+          api = os.environ["API_SERVER"].strip()
+          txt = txt.replace("pub const RENDEZVOUS_SERVERS: &[&str] = &[];", f"pub const RENDEZVOUS_SERVERS: &[&str] = &[\"{srv}\"];")
+          txt = txt.replace("pub const RS_PUB_KEY: &str = \"\";", f"pub const RS_PUB_KEY: &str = \"{key}\";")
+          txt = txt.replace("pub const API_SERVER: &str = \"\";", f"pub const API_SERVER: &str = \"{api}\";")
+          open(p, "w", encoding="utf-8").write(txt)
+          '
           rustup target add ${{ matrix.job.target }}
           cargo install cargo-ndk --version ${{ env.CARGO_NDK_VERSION }} --locked
           case ${{ matrix.job.target }} in
